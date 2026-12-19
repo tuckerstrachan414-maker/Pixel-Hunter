@@ -19,7 +19,13 @@ canvas.p{image-rendering:pixelated;display:block}
 .btn:disabled{background:#dcc6a4;color:#75604a;box-shadow:none;transform:none;cursor:default}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script>
+/* shows any startup error on screen, so a broken device can report what went wrong */
+(function(){function show(m){var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b8472a;color:#fff;font:600 14px/1.35 system-ui,sans-serif;padding:10px 14px;user-select:text;-webkit-user-select:text;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent='Error: '+m+' (tap to hide)';d.onclick=function(){d.remove()}}
+addEventListener('error',function(e){show((e.message||'unknown')+(e.lineno?' [line '+e.lineno+']':''))});
+addEventListener('unhandledrejection',function(e){show('promise: '+((e.reason&&e.reason.message)||e.reason))})})();
+</script>
+</head><body>
 <canvas id="gl" aria-label="Hunting view"></canvas>
 
 <style>
@@ -172,7 +178,7 @@ canvas.p{image-rendering:pixelated;display:block}
 <div id="result" class="ov hide"><div class="card"><h2 id="rt">Hunt over</h2><div class="tot px" id="rtot"></div><div id="rinfo"></div><ul id="rlist"></ul><button class="btn" id="again">Hunt here again</button><button class="btn alt" id="rshop">Gun shop</button><button class="btn alt" data-home>Pick another map</button></div></div>
 <div id="trans" class="hide"><div><h2 id="tn"></h2><p id="tp"></p></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=window.THREE,R=Math.random,PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
@@ -441,7 +447,7 @@ const MAPS=[
 
 /* ---------- 3D scene ---------- */
 if(!T){document.querySelector('#home p').textContent='The 3D part of the game did not load. Check your connection and reload the page.'}
-const ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
+let ren;try{ren=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){try{ren=new T.WebGLRenderer({canvas:$('gl')})}catch(e2){throw new Error('Could not start 3D graphics: '+e2.message)}}
 ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.1,600);cam.rotation.order='YXZ';
 const hemi=new T.HemisphereLight(0xffffff,0x9a7a55,.62),sun=new T.DirectionalLight(0xfff0d0,.85);
